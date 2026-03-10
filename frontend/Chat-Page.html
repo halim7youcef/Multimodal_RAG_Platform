@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multimodal RAG Platform</title>
+    <meta name="description" content="Multimodal Retrieval-Augmented Generation platform for text, images, and audio">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Marked.js for markdown rendering of AI responses -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <button class="menu-btn" id="menuBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z" fill="url(#grad1)" />
+                        <path d="M2 17l10 5 10-5" stroke="url(#grad2)" stroke-width="2" fill="none" />
+                        <path d="M2 12l10 5 10-5" stroke="url(#grad2)" stroke-width="2" fill="none" />
+                        <defs>
+                            <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#8b5cf6" />
+                                <stop offset="100%" style="stop-color:#6366f1" />
+                            </linearGradient>
+                            <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#8b5cf6" />
+                                <stop offset="100%" style="stop-color:#6366f1" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span class="logo-text">Multimodal RAG</span>
+            </div>
+        </div>
+        <div class="header-center">
+            <div class="notebook-title" contenteditable="true" id="notebookTitle">Untitled Notebook</div>
+        </div>
+        <div class="header-right">
+            <div class="health-indicator" id="healthIndicator" title="Backend status">
+                <span class="health-dot"></span>
+                <span class="health-text">Connecting…</span>
+            </div>
+            <div class="user-avatar">
+                <span>U</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <!-- Sources Panel -->
+        <aside class="panel sources-panel" id="sourcesPanel">
+            <div class="panel-header">
+                <h2 class="panel-title">Sources</h2>
+                <button class="panel-toggle" id="toggleSources" title="Collapse panel">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+            </div>
+            <div class="panel-content">
+                <!-- Session selector -->
+                <div class="session-selector" id="sessionSelector">
+                    <select id="sessionSelect" class="session-select">
+                        <option value="">Loading sessions…</option>
+                    </select>
+                    <button class="session-new-btn" id="newSessionBtn" title="New session">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Upload zone -->
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                    </div>
+                    <p class="upload-text">Add sources</p>
+                    <p class="upload-subtext">PDF, DOCX, TXT, Images, Audio</p>
+                    <input type="file" id="fileInput" multiple hidden
+                        accept=".pdf,.txt,.doc,.docx,.md,.csv,.png,.jpg,.jpeg,.bmp,.tiff,.webp,.mp3,.wav,.m4a,.ogg,.flac">
+                </div>
+
+                <!-- Sources list with processing spinners -->
+                <div class="sources-list" id="sourcesList"></div>
+
+                <button class="add-source-btn" id="addSourceBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Add source
+                </button>
+            </div>
+        </aside>
+
+        <!-- Chat Panel -->
+        <section class="panel chat-panel" id="chatPanel">
+            <div class="chat-container">
+                <!-- Source count status bar — shows naturally when sources exist -->
+                <div class="source-status-bar" id="sourceStatusBar" style="display:none;"></div>
+
+                <div class="chat-messages" id="chatMessages">
+                    <div class="welcome-message" id="welcomeMessage">
+                        <div class="welcome-icon">
+                            <svg width="64" height="64" viewBox="0 0 24 24" fill="none">
+                                <path d="M12 2L2 7l10 5 10-5-10-5z" fill="url(#welcomeGrad1)" />
+                                <path d="M2 17l10 5 10-5" stroke="url(#welcomeGrad2)" stroke-width="2" fill="none" />
+                                <path d="M2 12l10 5 10-5" stroke="url(#welcomeGrad2)" stroke-width="2" fill="none" />
+                                <defs>
+                                    <linearGradient id="welcomeGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#8b5cf6" />
+                                        <stop offset="100%" style="stop-color:#6366f1" />
+                                    </linearGradient>
+                                    <linearGradient id="welcomeGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#8b5cf6" />
+                                        <stop offset="100%" style="stop-color:#6366f1" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <h1 class="welcome-title">Multimodal RAG Platform</h1>
+                        <p class="welcome-subtitle">Upload documents, images, or audio and ask questions to get
+                            AI-powered insights with source citations.</p>
+                        <div class="suggested-questions">
+                            <button class="suggested-btn">What are the key themes?</button>
+                            <button class="suggested-btn">Summarize the main points</button>
+                            <button class="suggested-btn">How are these topics connected?</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Citation cards area (populated dynamically) -->
+                <div class="citation-cards-container" id="citationCards" style="display:none;"></div>
+
+                <div class="chat-input-container">
+                    <div class="chat-input-wrapper">
+                        <textarea class="chat-input" id="chatInput" placeholder="Ask about your sources..."
+                            rows="1"></textarea>
+                        <button class="send-btn" id="sendBtn" disabled>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="input-disclaimer">Responses are grounded in your uploaded sources. Always verify important
+                        information.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="sourceModal">
+            <div class="modal-header">
+                <h3>Add Source</h3>
+                <button class="modal-close" id="modalClose">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="source-options">
+                    <button class="source-option" data-type="upload">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <span>Upload file</span>
+                    </button>
+                    <button class="source-option" data-type="paste">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5">
+                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                        </svg>
+                        <span>Paste text</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
