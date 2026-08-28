@@ -165,9 +165,3 @@ This project is licensed under the **GNU Affero General Public License v3.0 (AGP
 
 The AGPL-3.0 license was chosen because this project depends on **PyMuPDF** (`fitz`), which is itself AGPL-3.0 licensed by [Artifex Software](https://artifex.com/licensing/). Under copyleft rules, the entire project inherits this license.
 
-**What this means for you:**
-- ✅ You may freely use, study, modify, and distribute this software.
-- ✅ If you interact with a deployed instance over a network, you are entitled to receive the corresponding source code — which is provided here.
-- ⚠️ If you incorporate this project into a **closed-source or commercial product**, you must either:
-  - Open-source your full stack under AGPL-3.0, **or**
-  - Replace `PyMuPDF` with a permissively-licensed PDF library and apply the MIT license to the remaining original code.
